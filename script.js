@@ -312,3 +312,21 @@ const CONFIG = {
   const replay = document.getElementById("replay");
   if (replay) replay.addEventListener("click", () => { scrollTo(0, 0); run(); });
 })();
+
+
+/* ===== Sticky menu: keep it under the preview bar and mark the section being read ===== */
+(function () {
+  const root = document.documentElement;
+  const bar = document.querySelector(".preview-bar");
+  const setBar = () => root.style.setProperty("--pb", (bar && !bar.hidden ? bar.offsetHeight : 0) + "px");
+  setBar(); addEventListener("resize", setBar);
+  const links = [...document.querySelectorAll(".nav nav a[href^='#']")];
+  const map = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    links.forEach(a => a.classList.remove("on"));
+    const a = map.get(e.target.id); if (a) a.classList.add("on");
+  }), { rootMargin: "-40% 0px -55% 0px" });
+  map.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+})();
