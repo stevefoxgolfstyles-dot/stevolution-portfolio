@@ -1,0 +1,314 @@
+/* ===== CONFIG: edit this block only =====
+   Leave a value empty ("") and that button stays hidden.
+   Set preview to false before the site goes public. */
+const CONFIG = {
+  preview: true,
+  intro: true,      // the 0 to 100 percent opening screen
+  booking: "https://calendar.app.google/3bcR7YiDv8os7q456",
+  email: "evets.marinas13@gmail.com",
+  whatsapp: "639662969691",   // digits with country code, for example 639171234567
+  onlinejobs: "",
+  linkedin: "",
+  cv: ""
+};
+
+/* ===== Preview bar and contact links ===== */
+(function () {
+  document.documentElement.classList.toggle("is-preview", CONFIG.preview);
+  document.getElementById("previewBar").hidden = !CONFIG.preview;
+
+  const ICON = {
+    calendar: '<path fill="currentColor" d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2h-1V1h-2zm3 18H5V8h14v11z"/>',
+    mail: '<path fill="currentColor" d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4.2l-8 5-8-5V6l8 5 8-5v2.2z"/>',
+    whatsapp: '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3a9 9 0 00-7.8 13.5L3 21l4.6-1.2A9 9 0 1012 3z"/><path fill="currentColor" transform="translate(6.6 6.6) scale(.45)" d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.02l-2.2 2.2z"/>'
+  };
+  // [key, label, link, icon, text shown on the button]
+  const digits = v => String(v).replace(/\D/g, "");
+  const defs = [
+    ["booking", "Book a call", v => v, "calendar", () => "Book a call"],
+    ["email", "Email", v => "mailto:" + v, "mail", v => v],
+    ["whatsapp", "WhatsApp", v => "https://wa.me/" + digits(v), "whatsapp", v => "+" + digits(v)],
+    ["onlinejobs", "OnlineJobs.PH profile", v => v, null, () => "OnlineJobs.PH profile"],
+    ["linkedin", "LinkedIn", v => v, null, () => "LinkedIn"],
+    ["cv", "Read my CV", v => v, null, () => "Read my CV"]
+  ];
+  const box = document.getElementById("links");
+  const missing = [];
+  let n = 0;
+  defs.forEach(([key, label, href, icon, text]) => {
+    if (!CONFIG[key]) { if (key === "email" || key === "whatsapp") missing.push(label); return; }
+    const a = document.createElement("a");
+    a.className = "btn" + (n === 0 ? " primary" : "");
+    a.href = href(CONFIG[key]);
+    a.setAttribute("aria-label", label + ": " + text(CONFIG[key]));
+    if (icon) a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[icon] + "</svg>";
+    a.appendChild(document.createTextNode(text(CONFIG[key])));
+    if (key !== "email") { a.target = "_blank"; a.rel = "noopener"; }
+    box.appendChild(a);
+    n++;
+  });
+  const todo = document.getElementById("linksTodo");
+  if (missing.length) todo.textContent = "Add your " + missing.join(" and ") + " in the CONFIG block at the top of script.js. Empty ones stay hidden.";
+  else todo.remove();
+})();
+
+/* ===== Screenshot boxes =====
+   If the file exists in images/, it shows. If not, the dashed box stays.
+   In a preview you can also click a box and pick a file to see how it will look. */
+(function () {
+  const picker = document.getElementById("picker");
+  const lb = document.createElement("div");
+  lb.className = "lightbox"; lb.hidden = true;
+  lb.innerHTML = '<img alt=""><button type="button" class="btn">Close</button>';
+  document.body.appendChild(lb);
+  const closeLarge = () => { lb.hidden = true; };
+  function showLarge(src, alt) {
+    lb.querySelector("img").src = src; lb.querySelector("img").alt = alt;
+    lb.hidden = false; lb.querySelector("button").focus();
+  }
+  lb.addEventListener("click", closeLarge);
+  addEventListener("keydown", e => { if (e.key === "Escape") closeLarge(); });
+  let target = null;
+
+  document.querySelectorAll(".shot").forEach(fig => {
+    const src = fig.dataset.src;
+    fig.tabIndex = 0;
+    fig.setAttribute("role", "button");
+    fig.innerHTML =
+      "<b>" + fig.dataset.label + "</b>" +
+      "<span>" + fig.dataset.hint + "</span>" +
+      "<code>" + src + "</code>";
+    const img = new Image();
+    img.alt = fig.dataset.label;
+    img.addEventListener("load", () => {
+      fig.classList.add("has-img");
+      fig.style.aspectRatio = img.naturalWidth + " / " + img.naturalHeight;
+    });
+    fig.appendChild(img);
+    img.src = src;
+
+    const open = () => {
+      if (fig.classList.contains("has-img") && !fig.classList.contains("local")) { showLarge(img.src, img.alt); return; }
+      target = fig; picker.click();
+    };
+    fig.addEventListener("click", open);
+    fig.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  });
+
+  picker.addEventListener("change", () => {
+    const f = picker.files[0];
+    if (!f || !target) return;
+    const img = target.querySelector("img");
+    img.src = URL.createObjectURL(f);
+    target.classList.add("has-img", "local");
+    picker.value = "";
+  });
+})();
+
+/* ===== Timeline: the line fills as you scroll ===== */
+(function () {
+  const tl = document.getElementById("timeline");
+  const items = [...tl.children];
+  function update() {
+    const r = tl.getBoundingClientRect();
+    const mid = window.innerHeight * 0.6;
+    const p = Math.min(1, Math.max(0, (mid - r.top) / r.height));
+    tl.style.setProperty("--p", p.toFixed(3));
+    items.forEach(li => li.classList.toggle("lit", li.getBoundingClientRect().top < mid));
+  }
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  update();
+})();
+
+/* ===== Hero pipeline board (illustration only) ===== */
+(function () {
+  const board = document.getElementById("board");
+  const COLS = 4, HEAD = 44, CARD_H = 58, GAP = 10, PAD = 7, MAX = 4;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tags = ["Web form", "Missed call", "Site chat", "Ad lead", "Referral", "QR scan"];
+  const cols = [[], [], [], []];
+  let seq = 0;
+
+  function place(c) {
+    const w = board.clientWidth / COLS;
+    cols.forEach((list, ci) => list.forEach((card, ri) => {
+      card.style.width = (w - PAD * 2) + "px";
+      card.style.transform = "translate(" + (ci * w + PAD) + "px," + (HEAD + PAD + ri * (CARD_H + GAP)) + "px)";
+    }));
+  }
+
+  function spawn(ci) {
+    if (cols[ci].length >= MAX) return null;
+    const el = document.createElement("div");
+    el.className = "pcard new";
+    el.innerHTML = "<i></i><i></i><small>" + tags[seq++ % tags.length] + "</small>";
+    board.appendChild(el);
+    cols[ci].push(el);
+    place();
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("new")));
+    return el;
+  }
+
+  function move(from) {
+    const card = cols[from][0];
+    if (!card || cols[from + 1].length >= MAX) return false;
+    cols[from].shift();
+    cols[from + 1].push(card);
+    if (from + 1 === COLS - 1) {
+      card.classList.add("won");
+      setTimeout(() => {
+        card.classList.add("gone");
+        setTimeout(() => {
+          const i = cols[COLS - 1].indexOf(card);
+          if (i > -1) cols[COLS - 1].splice(i, 1);
+          card.remove();
+          place();
+        }, 700);
+      }, 2400);
+    }
+    place();
+    return true;
+  }
+
+  // start with a few cards already in the pipeline
+  [0, 0, 0, 1, 1, 2].forEach(spawn);
+  addEventListener("resize", place);
+  if (reduce) return;
+
+  let step = 0;
+  setInterval(() => {
+    if (document.hidden) return;
+    const order = [2, 1, 0];
+    const pick = order[step % 3];
+    step++;
+    move(pick);
+    if (cols[0].length < 3) spawn(0);
+  }, 1500);
+})();
+
+/* ===== Moving background: drifting dots joined by faint lines ===== */
+(function () {
+  const c = document.getElementById("bg");
+  const x = c.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const LINK = 150;
+  let W, H, pts = [];
+
+  function make() {
+    const gold = Math.random() < 0.35;
+    return { x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28,
+      r: 1 + Math.random() * 1.6, c: gold ? "212,175,55" : "224,30,38" };
+  }
+  function size() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    c.width = W * dpr; c.height = H * dpr;
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(70, W * H / 18000));
+    while (pts.length < n) pts.push(make());
+    pts.length = n;
+  }
+  function draw() {
+    x.clearRect(0, 0, W, H);
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      for (let j = i + 1; j < pts.length; j++) {
+        const b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < LINK) {
+          x.strokeStyle = "rgba(" + a.c + "," + ((1 - d / LINK) * 0.22).toFixed(3) + ")";
+          x.lineWidth = 1;
+          x.beginPath(); x.moveTo(a.x, a.y); x.lineTo(b.x, b.y); x.stroke();
+        }
+      }
+    }
+    pts.forEach(p => {
+      x.fillStyle = "rgba(" + p.c + ",.75)";
+      x.shadowColor = "rgba(" + p.c + ",.9)"; x.shadowBlur = 8;
+      x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.2832); x.fill();
+    });
+    x.shadowBlur = 0;
+  }
+  function step() {
+    pts.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
+      if (p.y < -10) p.y = H + 10; else if (p.y > H + 10) p.y = -10;
+    });
+  }
+  function loop() {
+    if (!document.hidden) { step(); draw(); }
+    requestAnimationFrame(loop);
+  }
+  size();
+  addEventListener("resize", () => { size(); if (reduce) draw(); });
+  if (reduce) draw(); else loop();
+})();
+
+
+/* ===== Opening screen: a counter rolls 0 to 100, then the page opens ===== */
+(function () {
+  const root = document.documentElement;
+  const el = document.getElementById("intro");
+  if (!CONFIG.intro) root.classList.remove("intro-on");
+  if (!el) return;
+
+  const C = 2 * Math.PI * 180, DURATION = 2800, TICKS = 24;
+  const arc = document.getElementById("arc"), head = document.getElementById("head");
+  const count = document.getElementById("count"), ticks = document.getElementById("ticks");
+
+  const digits = n => Array.from({ length: n }, (_, i) => "<i>" + i + "</i>").join("");
+  count.innerHTML =
+    '<span class="col" id="d2"><span class="strip"><i>&nbsp;</i><i>1</i></span></span>' +
+    '<span class="col" id="d1"><span class="strip">' + digits(10) + "</span></span>" +
+    '<span class="col" id="d0"><span class="strip">' + digits(10) + "</span></span>" +
+    '<span class="pct">%</span>';
+  ticks.innerHTML = "<i></i>".repeat(TICKS);
+  const col = id => document.getElementById(id);
+  const tickEls = [...ticks.children];
+
+  function paint(p) {
+    arc.style.strokeDashoffset = C * (1 - p / 100);
+    const a = (p / 100) * 2 * Math.PI;
+    head.setAttribute("cx", (200 + 180 * Math.cos(a)).toFixed(2));
+    head.setAttribute("cy", (200 + 180 * Math.sin(a)).toFixed(2));
+    const h = p >= 100 ? 1 : 0, t = Math.floor(p / 10) % 10, o = p % 10;
+    col("d2").classList.toggle("off", h === 0);
+    col("d1").classList.toggle("off", p < 10);
+    col("d2").firstChild.style.transform = "translateY(" + (-h) + "em)";
+    col("d1").firstChild.style.transform = "translateY(" + (-t) + "em)";
+    col("d0").firstChild.style.transform = "translateY(" + (-o) + "em)";
+    const lit = Math.round((p / 100) * TICKS);
+    tickEls.forEach((e, i) => e.classList.toggle("on", i < lit));
+  }
+
+  const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  function run() {
+    root.classList.add("intro-on");
+    el.classList.remove("out", "done");
+    paint(0);
+    let loaded = document.readyState === "complete";
+    if (!loaded) addEventListener("load", () => { loaded = true; }, { once: true });
+    const start = performance.now();
+    (function frame(now) {
+      const t = Math.min(1, (now - start) / DURATION);
+      let p = Math.floor(ease(t) * 100);
+      if (!loaded && now - start < 7000) p = Math.min(p, 99);
+      paint(p);
+      if (p < 100) { requestAnimationFrame(frame); return; }
+      setTimeout(() => {
+        el.classList.add("out");
+        setTimeout(() => {
+          el.classList.add("done");
+          setTimeout(() => root.classList.remove("intro-on"), 1000);
+        }, 380);
+      }, 350);
+    })(performance.now());
+  }
+
+  if (root.classList.contains("intro-on")) run();
+  const replay = document.getElementById("replay");
+  if (replay) replay.addEventListener("click", () => { scrollTo(0, 0); run(); });
+})();
