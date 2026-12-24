@@ -2,7 +2,7 @@
    Leave a value empty ("") and that button stays hidden.
    Set preview to false before the site goes public. */
 const CONFIG = {
-  preview: true,
+  preview: false,
   intro: true,      // the 0 to 100 percent opening screen
   booking: "https://calendar.app.google/3bcR7YiDv8os7q456",
   email: "evets.marinas13@gmail.com",
