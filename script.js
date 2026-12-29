@@ -121,70 +121,109 @@ const CONFIG = {
   update();
 })();
 
-/* ===== Hero pipeline board (illustration only) ===== */
+/* ===== Hero pipeline boards (illustration only): a GoHighLevel pipeline, then a call nurturing pipeline, sliding back and forth ===== */
 (function () {
-  const board = document.getElementById("board");
-  const COLS = 4, HEAD = 44, CARD_H = 58, GAP = 10, PAD = 7, MAX = 4;
+  const HEAD = 44, CARD_H = 58, GAP = 10, PAD = 7, MAX = 4, DONE = 3;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const tags = ["Web form", "Missed call", "Site chat", "Ad lead", "Referral", "QR scan"];
-  const cols = [[], [], [], []];
-  let seq = 0;
 
-  function place(c) {
-    const w = board.clientWidth / COLS;
-    cols.forEach((list, ci) => list.forEach((card, ri) => {
-      card.style.width = (w - PAD * 2) + "px";
-      card.style.transform = "translate(" + (ci * w + PAD) + "px," + (HEAD + PAD + ri * (CARD_H + GAP)) + "px)";
-    }));
-  }
+  function makeBoard(slide, tags, opts) {
+    const COLS = opts.cols;
+    const cols = Array.from({ length: COLS }, () => []);
+    const ORDER = Array.from({ length: COLS - 2 }, (_, i) => COLS - 3 - i);   // columns that can pass a card on, front-most first
+    const FATE = ["won", "lost", "won", "won", "lost", "won"], DROP = [0, 1, 0, 0, 2, 0];   // some leads are not interested and end in Lost
+    let seq = 0, done = 0, spawning = true, timer = null, step = 0, onDone = null;
+    const total = () => cols.reduce((n, l) => n + l.length, 0);
 
-  function spawn(ci) {
-    if (cols[ci].length >= MAX) return null;
-    const el = document.createElement("div");
-    el.className = "pcard new";
-    el.innerHTML = "<i></i><i></i><small>" + tags[seq++ % tags.length] + "</small>";
-    board.appendChild(el);
-    cols[ci].push(el);
-    place();
-    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("new")));
-    return el;
-  }
-
-  function move(from) {
-    const card = cols[from][0];
-    if (!card || cols[from + 1].length >= MAX) return false;
-    cols[from].shift();
-    cols[from + 1].push(card);
-    if (from + 1 === COLS - 1) {
-      card.classList.add("won");
-      setTimeout(() => {
-        card.classList.add("gone");
-        setTimeout(() => {
-          const i = cols[COLS - 1].indexOf(card);
-          if (i > -1) cols[COLS - 1].splice(i, 1);
-          card.remove();
-          place();
-        }, 700);
-      }, 2400);
+    function place() {
+      const w = slide.clientWidth / COLS;
+      cols.forEach((list, ci) => list.forEach((card, ri) => {
+        card.style.width = (w - PAD * 2) + "px";
+        card.style.transform = "translate(" + (ci * w + PAD) + "px," + (HEAD + PAD + ri * (CARD_H + GAP)) + "px)";
+        card.classList.toggle("calling", !!opts.callingCol && ci === opts.callingCol && !card.classList.contains("won") && !card.classList.contains("lost"));
+      }));
     }
-    place();
-    return true;
+    function spawn(ci) {
+      if (cols[ci].length >= MAX) return null;
+      const el = document.createElement("div");
+      el.className = "pcard new";
+      el.fate = FATE[seq % FATE.length]; el.drop = DROP[seq % DROP.length];
+      el.innerHTML = "<i></i><i></i><small>" + tags[seq++ % tags.length] + "</small>";
+      slide.appendChild(el);
+      cols[ci].push(el);
+      place();
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("new")));
+      return el;
+    }
+    function move(from) {
+      const card = cols[from][0];
+      if (!card) return false;
+      const to = card.fate === "lost" && from === card.drop ? COLS - 1 : from + 1;   // lost leads jump to the last column
+      if (cols[to].length >= MAX) return false;
+      cols[from].shift();
+      cols[to].push(card);
+      if (to >= COLS - 2) {
+        done++;
+        card.classList.add(to === COLS - 1 ? "lost" : "won");
+        setTimeout(() => {
+          card.classList.add("gone");
+          setTimeout(() => {
+            const i = cols[to].indexOf(card);
+            if (i > -1) cols[to].splice(i, 1);
+            card.remove();
+            place();
+          }, 700);
+        }, to === COLS - 1 ? 1800 : 2400);
+      }
+      place();
+      return true;
+    }
+    function reset() {
+      clearInterval(timer);
+      cols.forEach(l => { l.forEach(c => c.remove()); l.length = 0; });
+      done = 0; spawning = true; step = 0;
+      [0, 0, 0, 1, 1, 2].forEach(spawn);
+    }
+    function tick() {
+      if (document.hidden) return;
+      if (done >= DONE) spawning = false;
+      if (spawning) {
+        move(ORDER[step++ % ORDER.length]);
+        if (cols[0].length < 3) spawn(0);
+      } else {                                   // drain: push the front-most cards through until the board is empty
+        for (const from of ORDER) if (move(from)) break;
+        if (total() === 0) { clearInterval(timer); if (onDone) setTimeout(onDone, 500); }
+      }
+    }
+    return {
+      place, reset,
+      start(done) { onDone = done; timer = setInterval(tick, 1500); }
+    };
   }
 
-  // start with a few cards already in the pipeline
-  [0, 0, 0, 1, 1, 2].forEach(spawn);
-  addEventListener("resize", place);
-  if (reduce) return;
+  const slides = document.getElementById("slides");
+  const note = document.getElementById("boardNote");
+  const A = makeBoard(document.getElementById("slideA"),
+    ["Web form", "Missed call", "Site chat", "Ad lead", "Referral", "QR scan"], { cols: 5 });
+  const B = makeBoard(document.getElementById("slideB"),
+    ["Quote", "Old lead", "Cold lead", "Callback", "Referral", "Warm"], { cols: 6, callingCol: 1 });
+  const TEXT = ["Illustration of a GoHighLevel pipeline.", "Illustration of a call nurturing pipeline."];
 
-  let step = 0;
-  setInterval(() => {
-    if (document.hidden) return;
-    const order = [2, 1, 0];
-    const pick = order[step % 3];
-    step++;
-    move(pick);
-    if (cols[0].length < 3) spawn(0);
-  }, 1500);
+  function setNote(i) {
+    note.style.opacity = 0;
+    setTimeout(() => { note.textContent = TEXT[i]; note.style.opacity = 1; }, 450);
+  }
+  function show(i) {                       // slide to board i (0 = pipeline, 1 = call nurturing), restart it, then wait for it to finish
+    const b = i ? B : A;
+    b.reset();
+    slides.classList.toggle("two", !!i);
+    setNote(i);
+    setTimeout(() => { b.place(); b.start(() => show(1 - i)); }, 1100);
+  }
+
+  A.reset(); B.reset();
+  addEventListener("resize", () => { A.place(); B.place(); });
+  if (reduce) return;
+  A.start(() => show(1));
 })();
 
 /* ===== Moving background: glowing red and gold dots joined by faint lines, slowly zooming toward you in a loop ===== */

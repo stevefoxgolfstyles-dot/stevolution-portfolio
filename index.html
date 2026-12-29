@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Steve Marinas | GoHighLevel specialist</title>
 <meta name="claude:search" content="Portfolio website for Steve Marinas, a freelance GoHighLevel (GHL) specialist in the Philippines. A dark page with an animated sales-pipeline board at the top, a list of services, case studies with screenshot boxes, a work timeline and contact links. Also known as a freelancer portfolio or one-page personal site.">
-<meta name="description" content="Steve Marinas, freelance GoHighLevel specialist. Pipelines, automations, A2P texting compliance and websites for US businesses.">
+<meta name="description" content="Steve Marinas, freelance GoHighLevel specialist. 10 years of mixed experience across seven industries, put into workflows, automations, A2P texting compliance and websites for US businesses.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23070707%27/%3E%3Cpath d=%27M44 14H24q-8 0-8 8v4q0 8 8 8h16q8 0 8 8v4q0 8-8 8H16%27 fill=%27none%27 stroke=%27%23D4AF37%27 stroke-width=%275%27/%3E%3C/svg%3E">
 <meta name="theme-color" content="#070707">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Steve Marinas | GoHighLevel specialist">
-<meta property="og:description" content="Pipelines, automations, A2P texting compliance and websites for US businesses.">
+<meta property="og:description" content="10 years of mixed experience across seven industries, put into workflows, automations, A2P texting compliance and websites for US businesses.">
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro-on")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261229b">
+<link rel="stylesheet" href="style.css?v=20261229c">
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -175,7 +175,13 @@
   <div class="hero-text">
     <p class="kicker">Steve Marinas, freelance GoHighLevel specialist</p>
     <h1>I build the GoHighLevel system, and I know the sales floor it serves.</h1>
-    <p class="lead">Pipelines, automations, A2P texting compliance and websites for US businesses. I worked on the phones and led sales teams for years before I started building in GoHighLevel.</p>
+    <p class="lead">10 years of mixed experience across seven industries, from phones and sales floors to team leadership. All of it now goes into the workflows and automations I build in GoHighLevel, plus A2P texting compliance and websites for US businesses.</p>
+    <ul class="stats" aria-label="Experience at a glance">
+      <li><b>10+</b><span>Years of mixed experience</span></li>
+      <li><b>7</b><span>Industries worked in</span></li>
+      <li><b>32</b><span>People on the largest team I led</span></li>
+      <li><b>400</b><span>Calls a day at my busiest</span></li>
+    </ul>
     <div class="actions">
       <a class="btn primary" href="#work">See the work</a>
       <a class="btn" href="#contact">Get in touch</a>
@@ -183,9 +189,16 @@
   </div>
   <div class="hero-board">
     <div class="board" id="board" aria-hidden="true">
-      <div class="heads"><span>New</span><span>Replied</span><span>Booked</span><span>Won</span></div>
+      <div class="slides" id="slides">
+        <div class="slide" id="slideA" style="--n:5">
+          <div class="heads"><span>New</span><span>Replied</span><span>Booked</span><span class="w">Won</span><span class="l">Lost</span></div>
+        </div>
+        <div class="slide" id="slideB" style="--n:6">
+          <div class="heads"><span>New lead</span><span>1st call</span><span>Follow-up</span><span>Booked</span><span class="w">Won</span><span class="l">Lost</span></div>
+        </div>
+      </div>
     </div>
-    <p class="board-note">Illustration of a GoHighLevel pipeline.</p>
+    <p class="board-note" id="boardNote">Illustration of a GoHighLevel pipeline.</p>
   </div>
 </section>
 
@@ -267,7 +280,7 @@
   <ol class="tl" id="timeline">
     <li><time>2025 to 2026</time><div><h3>Admin, then marketing and GoHighLevel</h3><p>US property insurance appraisal firm. Details are in the first case study.</p></div></li>
     <li><time>Apr to Jul 2026</time><div><h3>Freelance GoHighLevel setup and automation</h3><p>Custom fashion brand in Milwaukee. Details are in the second case study.</p></div></li>
-    <li><time>Jul 2023 to Jan 2025</time><div><h3>Supervisor and virtual assistant, Hirea Digital</h3><p>Audited agents' calls, ran coaching sessions and collected client feedback. Also managed individual client accounts.</p></div></li>
+    <li><time>Jul 2023 to Jan 2025</time><div><h3>Supervisor and virtual assistant, Hirea Digital</h3><p>Audited agents' calls, ran coaching sessions and collected client feedback. Also managed individual client accounts, including real estate brokers.</p></div></li>
     <li><time>Jan to Jul 2023</time><div><h3>Freelance cold caller, real estate investor in Florida</h3><p>Found and qualified property owners who wanted to sell, handling about 400 calls a day.</p></div></li>
     <li><time>Jun 2021 to Dec 2022</time><div><h3>Team leader, real estate investment and wholesale company</h3><p>Started as a cold caller and was promoted to job coach after 3 months. Led a team that grew to 32 members, with a minimum of 5 leads per agent per week.</p></div></li>
     <li><time>Aug 2020 to Mar 2021</time><div><h3>Admin and cold-calling virtual assistant, Virtus BPO</h3><p>Supported two clients in different industries at the same time.</p></div></li>
@@ -292,6 +305,6 @@
 </footer>
 
 <input type="file" id="picker" accept="image/*" hidden>
-<script src="script.js?v=20261229b"></script>
+<script src="script.js?v=20261229c"></script>
 </body>
 </html>
