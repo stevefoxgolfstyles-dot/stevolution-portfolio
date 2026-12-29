@@ -280,8 +280,8 @@ const CONFIG = {
     '<span class="col" id="d1"><span class="strip">' + digits(10) + "</span></span>" +
     '<span class="col" id="d0"><span class="strip">' + digits(10) + "</span></span>" +
     '<span class="pct">%</span>';
-  lwText.innerHTML = [..."STEVOLUTION"].map(ch => "<b>" + ch + "</b>").join("");
-  const lwLetters = [...lwText.children];
+  if (lwText) lwText.innerHTML = [..."STEVOLUTION"].map(ch => "<b>" + ch + "</b>").join("");
+  const lwLetters = lwText ? [...lwText.children] : [];
   const col = id => document.getElementById(id);
 
   function paint(p) {
@@ -295,14 +295,16 @@ const CONFIG = {
     col("d2").firstChild.style.transform = "translateY(" + (-h) + "em)";
     col("d1").firstChild.style.transform = "translateY(" + (-t) + "em)";
     col("d0").firstChild.style.transform = "translateY(" + (-o) + "em)";
-    lwLetters.forEach((e, i) => e.classList.toggle("on", p >= ((i + 1) / lwLetters.length) * 100 - 4));   // letters light up one by one
-    lwLine.style.transform = "scaleX(" + (p / 100) + ")";
+    if (lwLetters.length) lwLetters.forEach((e, i) => e.classList.toggle("on", p >= ((i + 1) / lwLetters.length) * 100 - 4));   // letters light up one by one
+    if (lwLine) lwLine.style.transform = "scaleX(" + (p / 100) + ")";
   }
 
   const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
   function run() {
     root.classList.add("intro-on");
+    clearTimeout(run.safe);
+    run.safe = setTimeout(() => { el.classList.add("out", "done"); root.classList.remove("intro-on"); }, 10000);   // safety net: after 10 s the page always opens
     el.classList.remove("out", "done");
     paint(0);
     let loaded = document.readyState === "complete";
