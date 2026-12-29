@@ -269,9 +269,10 @@ const CONFIG = {
   if (!CONFIG.intro) root.classList.remove("intro-on");
   if (!el) return;
 
-  const C = 2 * Math.PI * 180, DURATION = 2800, TICKS = 24;
+  const C = 2 * Math.PI * 180, DURATION = 2800;
   const arc = document.getElementById("arc"), head = document.getElementById("head");
-  const count = document.getElementById("count"), ticks = document.getElementById("ticks");
+  const count = document.getElementById("count");
+  const lwFill = document.getElementById("lwfill"), lwLine = document.getElementById("lwline");
 
   const digits = n => Array.from({ length: n }, (_, i) => "<i>" + i + "</i>").join("");
   count.innerHTML =
@@ -279,9 +280,7 @@ const CONFIG = {
     '<span class="col" id="d1"><span class="strip">' + digits(10) + "</span></span>" +
     '<span class="col" id="d0"><span class="strip">' + digits(10) + "</span></span>" +
     '<span class="pct">%</span>';
-  ticks.innerHTML = "<i></i>".repeat(TICKS);
   const col = id => document.getElementById(id);
-  const tickEls = [...ticks.children];
 
   function paint(p) {
     arc.style.strokeDashoffset = C * (1 - p / 100);
@@ -294,8 +293,8 @@ const CONFIG = {
     col("d2").firstChild.style.transform = "translateY(" + (-h) + "em)";
     col("d1").firstChild.style.transform = "translateY(" + (-t) + "em)";
     col("d0").firstChild.style.transform = "translateY(" + (-o) + "em)";
-    const lit = Math.round((p / 100) * TICKS);
-    tickEls.forEach((e, i) => e.classList.toggle("on", i < lit));
+    lwFill.style.clipPath = "inset(0 " + (100 - p) + "% 0 0)";   // the word fills with gold neon as it loads
+    lwLine.style.transform = "scaleX(" + (p / 100) + ")";
   }
 
   const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
