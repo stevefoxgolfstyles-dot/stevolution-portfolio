@@ -272,7 +272,7 @@ const CONFIG = {
   const C = 2 * Math.PI * 180, DURATION = 2800;
   const arc = document.getElementById("arc"), head = document.getElementById("head");
   const count = document.getElementById("count");
-  const lwFill = document.getElementById("lwfill"), lwLine = document.getElementById("lwline");
+  const lwText = document.getElementById("lwtext"), lwLine = document.getElementById("lwline");
 
   const digits = n => Array.from({ length: n }, (_, i) => "<i>" + i + "</i>").join("");
   count.innerHTML =
@@ -280,6 +280,8 @@ const CONFIG = {
     '<span class="col" id="d1"><span class="strip">' + digits(10) + "</span></span>" +
     '<span class="col" id="d0"><span class="strip">' + digits(10) + "</span></span>" +
     '<span class="pct">%</span>';
+  lwText.innerHTML = [..."STEVOLUTION"].map(ch => "<b>" + ch + "</b>").join("");
+  const lwLetters = [...lwText.children];
   const col = id => document.getElementById(id);
 
   function paint(p) {
@@ -293,7 +295,7 @@ const CONFIG = {
     col("d2").firstChild.style.transform = "translateY(" + (-h) + "em)";
     col("d1").firstChild.style.transform = "translateY(" + (-t) + "em)";
     col("d0").firstChild.style.transform = "translateY(" + (-o) + "em)";
-    lwFill.style.clipPath = "inset(0 " + (100 - p) + "% 0 0)";   // the word fills with gold neon as it loads
+    lwLetters.forEach((e, i) => e.classList.toggle("on", p >= ((i + 1) / lwLetters.length) * 100 - 4));   // letters light up one by one
     lwLine.style.transform = "scaleX(" + (p / 100) + ")";
   }
 
