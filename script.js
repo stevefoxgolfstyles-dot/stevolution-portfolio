@@ -226,6 +226,28 @@ const CONFIG = {
   A.start(() => show(1));
 })();
 
+/* ===== Red curtain: the folds slide and swell as you scroll, and sway gently when you stop ===== */
+(function () {
+  const el = document.getElementById("curtain");
+  if (!el) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let cur = scrollY, t0 = performance.now();
+  function set(y, t) {
+    const sway = reduce ? 0 : Math.sin(t / 2600) * 16;
+    el.style.setProperty("--sx", (-y * 0.45 + sway) + "px");
+    el.style.setProperty("--sx2", (y * 0.28 - sway * 0.6) + "px");
+    el.style.setProperty("--sw", (1 + 0.16 * Math.sin(y / 380)).toFixed(4));
+    el.style.setProperty("--scrim", Math.min(0.82, 0.08 + (y / (innerHeight * 1.2)) * 0.74).toFixed(3));   // curtain fades back so text stays easy to read
+  }
+  function loop(now) {
+    if (!document.hidden) { cur += (scrollY - cur) * 0.09; set(cur, now - t0); }
+    if (!reduce) requestAnimationFrame(loop);
+  }
+  set(scrollY, 0);
+  if (!reduce) requestAnimationFrame(loop);
+  else addEventListener("scroll", () => set(scrollY, 0), { passive: true });
+})();
+
 /* ===== Moving background: glowing red and gold dots joined by faint lines, slowly zooming toward you in a loop ===== */
 (function () {
   const c = document.getElementById("bg");
@@ -233,7 +255,7 @@ const CONFIG = {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const SPEED = 0.045;                 // zoom speed (bigger = faster)
   const LINK = 150;                    // lines join dots closer than this (pixels)
-  const RGB = ["224,30,38", "212,175,55"];   // red and gold, same as before
+  const RGB = ["224,30,38", "255,72,72", "150,12,20", "212,175,55"];   // red, bright red, dark red, gold
   let W, H, F, pts = [], t0 = 0;
   const rand = (a, b) => a + Math.random() * (b - a);
   const smooth = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
@@ -249,7 +271,7 @@ const CONFIG = {
 
   function dot(initial) {
     return { x: rand(-1, 1) * W / (2 * F), y: rand(-1, 1) * H / (2 * F),
-      z: initial ? rand(0.08, 1) : rand(0.95, 1.05), c: Math.random() < 0.55 ? 0 : 1,
+      z: initial ? rand(0.08, 1) : rand(0.95, 1.05), c: (() => { const q = Math.random(); return q < 0.28 ? 0 : q < 0.55 ? 1 : q < 0.78 ? 2 : 3; })(),
       r: rand(1, 2.6), ph: rand(0, 6.28) };
   }
   function size() {
